@@ -302,8 +302,7 @@
         function initShapes() {
             shapes = [];
             const centerX = width / 2;
-            const startY = height * 0.65;
-            const stackSpacing = 90;
+            const startY = height * 0.75;
 
             // Pastel colors
             const colors = [
@@ -322,11 +321,40 @@
                 { type: 'triangle', size: 45 },
             ];
 
+            // Helper function to get shape height
+            function getShapeHeight(type, size) {
+                switch (type) {
+                    case 'circle':
+                        return size * 2;
+                    case 'rectangle':
+                        return size * 0.8;
+                    case 'triangle':
+                        return size * 1.7;
+                    case 'halfCircle':
+                        return size;
+                    case 'capsule':
+                        return size * 0.7;
+                    default:
+                        return size * 2;
+                }
+            }
+
+            let currentY = startY;
+
             for (let i = 0; i < shapeTypes.length; i++) {
                 const config = shapeTypes[i];
+
+                // Calculate position based on previous shape's height
+                if (i > 0) {
+                    const prevConfig = shapeTypes[i - 1];
+                    const prevHeight = getShapeHeight(prevConfig.type, prevConfig.size);
+                    const currentHeight = getShapeHeight(config.type, config.size);
+                    currentY = currentY - (prevHeight / 2) - (currentHeight / 2);
+                }
+
                 const shape = new Shape(
                     centerX,
-                    startY - i * stackSpacing,
+                    currentY,
                     config.type,
                     config.size,
                     colors[i % colors.length]
